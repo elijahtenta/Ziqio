@@ -1,0 +1,19 @@
+[application]
+
+[bundle]
+identifier = "com.ziqio.app"
+publisher = "Ziqio"
+
+[ios]
+deployment_target = "16.0"
+
+# The app talks to the Ziqio backend on this Mac over plain http, which iOS only allows for
+# local addresses when this is set.
+[ios.raw]
+info_plist = """
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+"""

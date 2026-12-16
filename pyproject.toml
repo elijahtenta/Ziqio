@@ -1,0 +1,30 @@
+[project]
+name = "ziqio"
+version = "0.1.0"
+description = "Ziqio: song and artist stats analyst (model and backend)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "joblib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ziqio_ml", "ziqio_backend"]
+
+[tool.setuptools.package-dir]
+ziqio_ml = "ml/ziqio_ml"
+ziqio_backend = "backend/ziqio_backend"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

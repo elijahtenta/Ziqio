@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Ziqio",
+    "slug": "ziqio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "ziqio",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true },
+    "android": {
+      "adaptiveIcon": { "backgroundColor": "#0a1222", "foregroundImage": "./assets/images/icon.png" }
+    },
+    "web": { "output": "single", "favicon": "./assets/images/favicon.png" },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", { "backgroundColor": "#0a1222", "image": "./assets/images/splash-icon.png", "imageWidth": 96 }]
+    ],
+    "experiments": { "typedRoutes": false, "reactCompiler": true }
+  }
+}

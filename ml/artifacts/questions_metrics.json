@@ -1,0 +1,177 @@
+{
+  "what": "which of Ziqio's subjects a question is about",
+  "subjects": 18,
+  "phrasings_train": 494,
+  "phrasings_test": 168,
+  "accuracy_held_out": 0.8274,
+  "accuracy_held_out_mean_of_5_splits": 0.8179,
+  "key_word_rules_on_the_same_questions": 0.5417,
+  "by_subject": {
+    "money": "9 of 10",
+    "streams": "10 of 10",
+    "daily": "9 of 10",
+    "social": "8 of 9",
+    "call": "7 of 10",
+    "growth": "9 of 9",
+    "promotion": "8 of 10",
+    "match": "9 of 9",
+    "source": "5 of 9",
+    "missing": "6 of 9",
+    "model": "6 of 9",
+    "data": "8 of 9",
+    "summary": "9 of 9",
+    "help": "5 of 9",
+    "why": "9 of 9",
+    "greeting": "9 of 9",
+    "thanks": "8 of 9",
+    "other": "5 of 10"
+  },
+  "misses": [
+    {
+      "question": "what did I make off this song",
+      "meant": "money",
+      "read_as": "data"
+    },
+    {
+      "question": "how many streams a day is it getting",
+      "meant": "daily",
+      "read_as": "streams"
+    },
+    {
+      "question": "how many videos were made with it",
+      "meant": "social",
+      "read_as": "money"
+    },
+    {
+      "question": "what happens next with this song",
+      "meant": "call",
+      "read_as": "help"
+    },
+    {
+      "question": "has it peaked",
+      "meant": "call",
+      "read_as": "thanks"
+    },
+    {
+      "question": "do you think it'll go viral",
+      "meant": "call",
+      "read_as": "promotion"
+    },
+    {
+      "question": "ideas to grow the audience",
+      "meant": "promotion",
+      "read_as": "call"
+    },
+    {
+      "question": "what's the best way to push this track",
+      "meant": "promotion",
+      "read_as": "other"
+    },
+    {
+      "question": "which numbers are estimates",
+      "meant": "source",
+      "read_as": "money"
+    },
+    {
+      "question": "can I rely on this",
+      "meant": "source",
+      "read_as": "help"
+    },
+    {
+      "question": "is that from the platform itself",
+      "meant": "source",
+      "read_as": "match"
+    },
+    {
+      "question": "which of these are estimates",
+      "meant": "source",
+      "read_as": "money"
+    },
+    {
+      "question": "what can't you get",
+      "meant": "missing",
+      "read_as": "why"
+    },
+    {
+      "question": "what can't you see",
+      "meant": "missing",
+      "read_as": "summary"
+    },
+    {
+      "question": "what would I need to give you to fill that in",
+      "meant": "missing",
+      "read_as": "data"
+    },
+    {
+      "question": "tell me about the model",
+      "meant": "model",
+      "read_as": "summary"
+    },
+    {
+      "question": "what's behind the forecast",
+      "meant": "model",
+      "read_as": "call"
+    },
+    {
+      "question": "what data did you learn from",
+      "meant": "model",
+      "read_as": "data"
+    },
+    {
+      "question": "list the songs",
+      "meant": "data",
+      "read_as": "summary"
+    },
+    {
+      "question": "how does this work",
+      "meant": "help",
+      "read_as": "model"
+    },
+    {
+      "question": "how do I get started",
+      "meant": "help",
+      "read_as": "promotion"
+    },
+    {
+      "question": "help",
+      "meant": "help",
+      "read_as": "thanks"
+    },
+    {
+      "question": "can you explain what you do",
+      "meant": "help",
+      "read_as": "why"
+    },
+    {
+      "question": "you're the best",
+      "meant": "thanks",
+      "read_as": "other"
+    },
+    {
+      "question": "what time is it",
+      "meant": "other",
+      "read_as": "call"
+    },
+    {
+      "question": "tell me a joke",
+      "meant": "other",
+      "read_as": "summary"
+    },
+    {
+      "question": "find me a producer",
+      "meant": "other",
+      "read_as": "summary"
+    },
+    {
+      "question": "translate this to spanish",
+      "meant": "other",
+      "read_as": "source"
+    },
+    {
+      "question": "how do I get a record deal",
+      "meant": "other",
+      "read_as": "promotion"
+    }
+  ],
+  "note": "Scored on phrasings held out of training. All phrasings were written by hand for this app; real users will word things in ways this test does not cover."
+}

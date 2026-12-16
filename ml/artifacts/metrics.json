@@ -1,0 +1,25 @@
+{
+  "trained_on": "simulated songs (no real outcomes yet)",
+  "trained_at": "2026-12-15T18:00:42+00:00",
+  "label": "next 28 days average at least 1.5x the last 7 days of streams",
+  "songs_train": 18000,
+  "songs_test": 6000,
+  "take_off_share_test": 0.1507,
+  "accuracy": 0.9297,
+  "roc_auc": 0.949,
+  "precision_take_off": 0.8423,
+  "recall_take_off": 0.656,
+  "brier": 0.0546,
+  "always_stagnate_accuracy": 0.8493,
+  "growth_rule_accuracy": 0.6735,
+  "growth_rule_precision": 0.2785,
+  "growth_rule_recall": 0.7334,
+  "accuracy_by_shape": {
+    "breakout": 0.7054,
+    "decay": 1.0,
+    "flat": 0.9902,
+    "spike_fade": 1.0,
+    "steady": 0.9718
+  },
+  "sklearn": "1.10.0"
+}

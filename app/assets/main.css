@@ -1,0 +1,1033 @@
+/* Ziqio's look: panes of clear, frosted glass floating over a soft colour backdrop.
+   Every panel, bar, button and field is built from the same glass, so the whole app reads as
+   one material. Cool slate and sky for the page, one warm copper accent for "taking off". */
+
+:root {
+  color-scheme: light dark;
+
+  --ink: #131c2e;
+  --ink-2: rgba(19, 28, 46, 0.66);
+  --ink-3: rgba(19, 28, 46, 0.44);
+
+  --page-a: #e6eefb;
+  --page-b: #f7f1ea;
+  --glow-1: rgba(96, 165, 250, 0.55);
+  --glow-2: rgba(45, 212, 191, 0.32);
+  --glow-3: rgba(251, 146, 60, 0.3);
+
+  --glass: rgba(255, 255, 255, 0.4);
+  --glass-strong: rgba(255, 255, 255, 0.66);
+  --glass-faint: rgba(255, 255, 255, 0.22);
+  --rim: rgba(255, 255, 255, 0.8);
+  --hairline: rgba(19, 28, 46, 0.09);
+  --shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+  --lift: 0 14px 34px rgba(34, 52, 92, 0.14), 0 2px 6px rgba(34, 52, 92, 0.07);
+  --sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%);
+  --frost: blur(26px) saturate(180%);
+
+  --up: #c2571f;
+  --up-glass: rgba(240, 132, 68, 0.22);
+  --up-rim: rgba(226, 112, 58, 0.5);
+  --flat: #4a6282;
+  --flat-glass: rgba(98, 124, 160, 0.16);
+  --flat-rim: rgba(98, 124, 160, 0.38);
+  --good: #17805c;
+  --bad: #b23a4b;
+  --mine: rgba(64, 124, 222, 0.28);
+  --mine-rim: rgba(120, 170, 245, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f2f5fb;
+    --ink-2: rgba(232, 238, 250, 0.7);
+    --ink-3: rgba(232, 238, 250, 0.46);
+
+    --page-a: #0a1222;
+    --page-b: #151019;
+    --glow-1: rgba(59, 130, 246, 0.5);
+    --glow-2: rgba(20, 184, 166, 0.28);
+    --glow-3: rgba(234, 120, 50, 0.3);
+
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-strong: rgba(255, 255, 255, 0.17);
+    --glass-faint: rgba(255, 255, 255, 0.05);
+    --rim: rgba(255, 255, 255, 0.22);
+    --hairline: rgba(255, 255, 255, 0.1);
+    --shine: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    --lift: 0 16px 36px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 42%);
+
+    --up: #ffb07a;
+    --up-glass: rgba(240, 132, 68, 0.24);
+    --up-rim: rgba(255, 176, 122, 0.5);
+    --flat: #a9bcd6;
+    --flat-glass: rgba(140, 165, 200, 0.16);
+    --flat-rim: rgba(169, 188, 214, 0.36);
+    --good: #5fd7a8;
+    --bad: #ff8d9c;
+    --mine: rgba(74, 134, 232, 0.34);
+    --mine-rim: rgba(140, 185, 255, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--page-a);
+  color: var(--ink);
+  font: 16px/1.42 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+/* The backdrop: a wash of colour with three soft glows. It never moves, so the glass over it
+   shows it through as the content scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  background:
+    radial-gradient(62% 44% at 10% 6%, var(--glow-1), transparent 70%),
+    radial-gradient(56% 40% at 100% 32%, var(--glow-2), transparent 70%),
+    radial-gradient(64% 44% at 14% 92%, var(--glow-3), transparent 70%),
+    linear-gradient(165deg, var(--page-a), var(--page-b));
+}
+
+/* The app's frame. The app keeps --view-top and --view-height on the visible part of the
+   screen, which shrinks while the keyboard is up; --safe-bottom is the home indicator's
+   clearance, and is zero while the keyboard covers it. */
+#main {
+  position: fixed;
+  top: var(--view-top, 0px);
+  left: 0;
+  width: 100vw;
+  height: var(--view-height, 100vh);
+  z-index: 1;
+  visibility: visible; /* the start page hides it until this stylesheet has loaded */
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the glass ---------- */
+
+.glass {
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  border: 1px solid var(--rim);
+  border-radius: 26px;
+  box-shadow: var(--shine), var(--lift);
+}
+
+/* ---------- top bar: title, loaded data, tabs ---------- */
+
+.top {
+  position: absolute;
+  z-index: 5;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 12px;
+  right: 12px;
+  padding: 12px 12px 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand .loaded {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.dot.on {
+  background: var(--good);
+}
+
+.dot.off {
+  background: var(--bad);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass-faint);
+  border: 1px solid var(--hairline);
+}
+
+.tab {
+  flex: 1;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 0;
+  border-radius: 999px;
+}
+
+.tab.on {
+  color: var(--ink);
+  background: var(--glass-strong);
+  border-color: var(--rim);
+  box-shadow: var(--shine), 0 4px 12px rgba(20, 30, 60, 0.12);
+}
+
+/* ---------- the scrolling page under the bars ---------- */
+
+/* Content fades out as it nears the top bar and the bottom edge, so text never runs sharp
+   under the floating glass. --fade-end is where it is fully clear at the bottom. */
+.page {
+  --fade-end: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 6px);
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(env(safe-area-inset-top, 0px) + 136px) 12px calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 40px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(env(safe-area-inset-top, 0px) + 40px),
+    #000 calc(env(safe-area-inset-top, 0px) + 128px),
+    #000 calc(100% - var(--fade-end) - 40px),
+    transparent calc(100% - var(--fade-end))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(env(safe-area-inset-top, 0px) + 40px),
+    #000 calc(env(safe-area-inset-top, 0px) + 128px),
+    #000 calc(100% - var(--fade-end) - 40px),
+    transparent calc(100% - var(--fade-end))
+  );
+}
+
+.page.chat {
+  --fade-end: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 112px);
+  padding-bottom: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 170px);
+}
+
+.note {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  padding: 0 8px;
+  margin: 14px 0 0;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--flat);
+  background: var(--flat-glass);
+  border: 1px solid var(--flat-rim);
+  vertical-align: middle;
+}
+
+/* ---------- chat ---------- */
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bubble {
+  max-width: 92%;
+  padding: 12px 15px;
+  border-radius: 22px;
+  font-size: 15px;
+}
+
+.bubble.ziqio {
+  align-self: flex-start;
+  border-bottom-left-radius: 8px;
+}
+
+.bubble.user {
+  align-self: flex-end;
+  border-bottom-right-radius: 8px;
+  background: var(--sheen), var(--mine);
+  border-color: var(--mine-rim);
+}
+
+.bubble.problem {
+  border-color: var(--bad);
+}
+
+.bubble p {
+  margin: 0;
+}
+
+.bubble p + p {
+  margin-top: 4px;
+}
+
+.bubble .block + .block {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.bubble .lead {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.bubble p + .lead {
+  margin-top: 10px;
+}
+
+.thinking {
+  align-self: flex-start;
+  padding: 10px 16px;
+  border-radius: 22px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.composer {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 10px);
+}
+
+/* The row of suggested questions scrolls sideways, off both edges of the screen. */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -12px;
+  padding: 2px 12px 10px;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-button {
+  flex: none;
+  appearance: none;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  padding: 8px 13px;
+  border-radius: 999px;
+}
+
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+}
+
+.ask input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  padding: 9px 0;
+}
+
+.ask input::placeholder,
+.field::placeholder {
+  color: var(--ink-3);
+}
+
+.send {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  appearance: none;
+  border-radius: 50%;
+  border: 1px solid var(--up-rim);
+  background: var(--sheen), var(--up-glass);
+  box-shadow: var(--shine);
+  color: var(--up);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.send:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- songs ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tile {
+  padding: 11px 12px;
+  border-radius: 20px;
+  min-width: 0;
+}
+
+.tile .value {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.tile .sub {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+
+.tile .label {
+  font-size: 10.5px;
+}
+
+.up-text {
+  color: var(--good);
+}
+
+.down-text {
+  color: var(--bad);
+}
+
+.song {
+  margin-top: 12px;
+  padding: 16px;
+}
+
+.song-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.song-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.song-head .by {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+
+.call {
+  margin-left: auto;
+  flex: none;
+  max-width: 52%;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 650;
+  padding: 6px 11px;
+  border-radius: 999px;
+  box-shadow: var(--shine);
+}
+
+.call.up {
+  color: var(--up);
+  background: var(--up-glass);
+  border: 1px solid var(--up-rim);
+}
+
+.call.flat {
+  color: var(--flat);
+  background: var(--flat-glass);
+  border: 1px solid var(--flat-rim);
+}
+
+.meter {
+  margin-top: 14px;
+}
+
+.meter .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.meter .row strong {
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.track {
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--glass-faint);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.fill.up {
+  background: linear-gradient(90deg, var(--up-rim), var(--up));
+}
+
+.fill.flat {
+  background: linear-gradient(90deg, var(--flat-rim), var(--flat));
+}
+
+.spark {
+  margin-top: 14px;
+  padding: 10px 12px 8px;
+  border-radius: 18px;
+  background: var(--glass-faint);
+  border: 1px solid var(--hairline);
+}
+
+.spark svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+
+.spark.up {
+  color: var(--up);
+}
+
+.spark.flat {
+  color: var(--flat);
+}
+
+.spark .caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fact {
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 16px;
+  background: var(--glass-faint);
+  border: 1px solid var(--hairline);
+}
+
+.fact .value {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.fact .sub {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+
+.fact .label {
+  font-size: 10px;
+}
+
+.why {
+  margin-top: 14px;
+}
+
+.why ul {
+  margin: 5px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.why li + li {
+  margin-top: 2px;
+}
+
+.why .against {
+  margin-top: 10px;
+}
+
+/* ---------- data ---------- */
+
+.panel {
+  padding: 16px;
+}
+
+.panel + .panel {
+  margin-top: 12px;
+}
+
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.panel p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.panel p.plain {
+  color: var(--ink);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.button {
+  appearance: none;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 10px 16px;
+  border-radius: 999px;
+}
+
+.button.primary {
+  color: var(--up);
+  background: var(--sheen), var(--up-glass);
+  border-color: var(--up-rim);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  appearance: none;
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: var(--glass-faint);
+  box-shadow: inset 0 1px 3px rgba(20, 30, 60, 0.08);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  outline: 0;
+}
+
+textarea.field {
+  min-height: 132px;
+  resize: vertical;
+  font: 12.5px/1.45 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.problem-text {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--bad);
+}
+
+code {
+  font: 12.5px ui-monospace, "SF Mono", Menlo, monospace;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--glass-faint);
+  border: 1px solid var(--hairline);
+}
+
+/* ---------- a song from its link ---------- */
+
+.linkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+}
+
+.linkbox input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  padding: 9px 0;
+}
+
+.linkbox input::placeholder {
+  color: var(--ink-3);
+}
+
+.go {
+  flex: none;
+  appearance: none;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--up-rim);
+  background: var(--sheen), var(--up-glass);
+  box-shadow: var(--shine);
+  color: var(--up);
+}
+
+.go:disabled {
+  opacity: 0.45;
+}
+
+.hint {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  padding: 0 10px;
+  margin: 8px 0 0;
+}
+
+.working {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.panel.first {
+  margin-top: 12px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tag.real {
+  color: var(--good);
+  background: rgba(40, 170, 120, 0.14);
+  border: 1px solid rgba(40, 170, 120, 0.4);
+}
+
+.tag.estimate {
+  color: var(--up);
+  background: var(--up-glass);
+  border: 1px solid var(--up-rim);
+}
+
+.tag.sample,
+.tag.plain {
+  color: var(--flat);
+  background: var(--flat-glass);
+  border: 1px solid var(--flat-rim);
+}
+
+.tag.warn {
+  color: var(--bad);
+  background: rgba(200, 70, 90, 0.12);
+  border: 1px solid rgba(200, 70, 90, 0.4);
+}
+
+.song-title {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.plat {
+  padding: 13px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.plat:first-of-type {
+  border-top: 0;
+  padding-top: 8px;
+}
+
+.plat:last-of-type {
+  padding-bottom: 2px;
+}
+
+.plat-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plat-top .name {
+  font-size: 15.5px;
+  font-weight: 650;
+}
+
+.plat-top .tag {
+  margin-left: auto;
+}
+
+.plat-num {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin-top: 3px;
+}
+
+.plat-num small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+
+.plat-line {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  margin-top: 3px;
+}
+
+.plat-line.dark {
+  color: var(--ink);
+}
+
+.plat-money {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.plat-money .tag {
+  flex: none;
+  margin-top: 1px;
+}
+
+.big {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin-top: 4px;
+}
+
+.progress {
+  height: 8px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--glass-faint);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.progress > div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--flat-rim), var(--flat));
+}
+
+.idea {
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.idea:first-of-type {
+  border-top: 0;
+  padding-top: 6px;
+}
+
+.idea h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+
+.idea .because {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  margin-top: 5px;
+}
+
+.rates {
+  display: grid;
+  grid-template-columns: 1fr 86px 86px;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+/* A rate's three cells sit straight in the grid. */
+.rate-row {
+  display: contents;
+}
+
+.rates .head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rates .field {
+  margin-top: 0;
+  padding: 8px 9px;
+  font-size: 14px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.item:first-of-type {
+  border-top: 0;
+}
+
+.item .what {
+  flex: 1;
+  min-width: 0;
+}
+
+.item .what strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item .what span {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.button.small {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+
+/* The opening screen: the app's name for a moment when the app is opened, then it fades away. */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, var(--page-a), var(--page-b));
+  color: var(--ink);
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  animation: opening-out 0.45s ease 1.5s forwards;
+}
+@keyframes opening-out {
+  to { opacity: 0; visibility: hidden; }
+}
